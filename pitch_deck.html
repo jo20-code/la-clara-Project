@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Clara Investor Series | Pitch Deck</title>
+    <meta name="description" content="Fund the future of proxy procurement. Discover the La Clara Trade Finance Investor Pool.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --clr-obsidian: #0b0c10;
+            --clr-obsidian-light: #16181d;
+            --clr-gold: #D4AF37;
+            --clr-gold-light: #F9E596;
+            --clr-pearl: #f9fafb;
+            --clr-grey: #9ca3af;
+            
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-body);
+            background-color: var(--clr-obsidian);
+            color: var(--clr-pearl);
+            overflow-x: hidden;
+            /* Scroll snapping for presentation feel */
+            scroll-snap-type: y mandatory;
+            height: 100vh;
+            overflow-y: scroll;
+        }
+
+        /* --- Sections --- */
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem 5%;
+        }
+
+        .slide-content {
+            max-width: 900px;
+            width: 100%;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* --- Backgrounds --- */
+        .bg-1 { background: radial-gradient(circle at center, #1e2129 0%, #0b0c10 100%); }
+        .bg-2 { background: var(--clr-obsidian); }
+        .bg-3 { background: linear-gradient(135deg, #0b0c10 0%, #1a1c23 100%); }
+        .bg-4 { background: var(--clr-obsidian-light); border-top: 1px solid rgba(212, 175, 55, 0.1); border-bottom: 1px solid rgba(212, 175, 55, 0.1); }
+        .bg-5 { background: radial-gradient(circle at bottom right, #2c2817 0%, #0b0c10 70%); }
+
+        /* --- Typography --- */
+        .title { font-family: var(--font-heading); font-size: 4rem; font-weight: 700; color: var(--clr-pearl); margin-bottom: 1rem; line-height: 1.1; }
+        .title span { color: var(--clr-gold); }
+        .subtitle { font-size: 1.5rem; color: var(--clr-gold-light); font-weight: 300; margin-bottom: 2rem; letter-spacing: 1px; }
+        .body-text { font-size: 1.25rem; color: var(--clr-grey); line-height: 1.8; margin-bottom: 1.5rem; }
+        
+        .section-tag {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--clr-gold);
+            margin-bottom: 2rem;
+            display: inline-block;
+            border-bottom: 1px solid var(--clr-gold);
+            padding-bottom: 0.2rem;
+        }
+
+        /* --- Layout Grids --- */
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .icon-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .icon-box:hover { transform: translateY(-5px); border-color: var(--clr-gold); }
+        .icon-box i { font-size: 3rem; color: var(--clr-gold); margin-bottom: 1rem; }
+        .icon-box h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--clr-pearl); }
+        .icon-box p { font-size: 0.95rem; color: var(--clr-grey); }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--clr-gold-light), var(--clr-gold));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.5);
+        }
+
+        /* --- Animations --- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: 1s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        /* Floating Nav Indicator */
+        .slide-indicator {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--clr-gold); background: transparent; transition: 0.3s; }
+        .dot.active { background: var(--clr-gold); box-shadow: 0 0 10px var(--clr-gold); }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .split-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .slide-indicator { display: none; }
+            .icon-box { padding: 1.5rem; }
+            .slide { scroll-snap-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide Indicators -->
+    <div class="slide-indicator">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <!-- Slide 1: Title -->
+    <section class="slide bg-1">
+        <div class="slide-content" style="text-align: center;">
+            <i class="fa-solid fa-crown reveal" style="font-size: 3rem; color: var(--clr-gold); margin-bottom: 2rem;"></i>
+            <h1 class="title reveal" style="transition-delay: 0.2s;">The La Clara<br><span>Investor Series</span></h1>
+            <p class="subtitle reveal" style="transition-delay: 0.4s;">Financing the Future of Proxy Procurement</p>
+            <div class="reveal" style="transition-delay: 0.6s; margin-top: 3rem;">
+                <p style="color: var(--clr-grey); font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase;">Scroll to Discover <br><i class="fa-solid fa-chevron-down" style="margin-top: 10px; animation: bounce 2s infinite;"></i></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 2: The Problem -->
+    <section class="slide bg-2">
+        <div class="slide-content">
+            <div class="split-grid">
+                <div class="reveal">
+                    <span class="section-tag">01 / The Market Gap</span>
+                    <h2 class="title" style="font-size: 2.8rem;">Demand outpaces <span>Capital.</span></h2>
+                    <p class="body-text">Event committees, campus organizations, and SMEs consistently require high-volume supplies immediately.</p>
+                    <p class="body-text">However, they despise navigating multiple vendors, negotiating trade prices, and managing fractured logistics.</p>
+                </div>
+                <div class="reveal" style="transition-delay: 0.2s;">
+                    <div class="icon-box" style="margin-bottom: 1rem;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--clr-grey)"></i>
+                        <h3>Friction</h3>
+                        <p>Purchasing takes up to 40% of an event planner's time.</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-money-bill-trend-up" style="color: var(--clr-grey)"></i>
+                        <h3>Capital Squeeze</h3>
+                        <p>Vendors require cash upfront, creating liquidity bottlenecks.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: The Solution (La Clara) -->
+    <section class="slide bg-3">
+        <div class="slide-content">
+            <span class="section-tag" style="text-align: center; display: block; margin: 0 auto 2rem;">02 / The Solution</span>
+            <h2 class="title reveal" style="font-size: 3rem; text-align: center; margin-bottom: 3rem;">The Ultimate <span>Proxy.</span></h2>
+            
+            <div class="split-grid" style="grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                <div class="icon-box reveal" style="transition-delay: 0.2s;">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <h3>1. Acquire Demand</h3>
+                    <p>La Clara locks in bulk supply orders from guaranteed organizational clients.</p>
+                </div>
+                <div class="icon-box reveal" style="transition-delay: 0.4s;">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <h3>2. Execute Sourcing</h3>
+                    <p>We leverage our curated supplier network to procure items at deep trade discounts.</p>
+                </div>
+                <div class="icon-box reveal" style="transition-delay: 0.6s;">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    <h3>3. Capture Margin</h3>
+                    <p>We deliver seamlessly, realizing massive arbitrage margins on the quoted price.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: The Opportunity & Returns -->
+    <section class="slide bg-4">
+        <div class="slide-content">
+            <div class="split-grid">
+                <div class="reveal" style="padding-right: 2rem;">
+                    <i class="fa-solid fa-vault" style="font-size: 6rem; color: var(--clr-gold); opacity: 0.8; margin-bottom: 2rem;"></i>
+                    <h2 class="title" style="font-size: 2.8rem;">Funding the <span>Trade Line.</span></h2>
+                    <p class="body-text" style="color: var(--clr-pearl);">La Clara has the clients. We have the suppliers. We need you to fund the velocity.</p>
+                </div>
+                <div class="reveal" style="transition-delay: 0.2s;">
+                    <span class="section-tag">03 / The Deal Economics</span>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                            <i class="fa-solid fa-check" style="color: var(--clr-gold); font-size: 1.5rem; padding-top: 5px;"></i>
+                            <div>
+                                <h4 style="font-size: 1.2rem; color: var(--clr-pearl); margin-bottom: 0.3rem;">Zero-Risk Deployment</h4>
+                                <p style="color: var(--clr-grey); font-size: 0.95rem;">Your capital is *only* touched when a client order is explicitly secured. No speculative holding.</p>
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                            <i class="fa-solid fa-check" style="color: var(--clr-gold); font-size: 1.5rem; padding-top: 5px;"></i>
+                            <div>
+                                <h4 style="font-size: 1.2rem; color: var(--clr-pearl); margin-bottom: 0.3rem;">Aggressive ROI</h4>
+                                <p style="color: var(--clr-grey); font-size: 0.95rem;">Enjoy targeted returns averaging between 10% - 25% per deployment cycle.</p>
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                            <i class="fa-solid fa-check" style="color: var(--clr-gold); font-size: 1.5rem; padding-top: 5px;"></i>
+                            <div>
+                                <h4 style="font-size: 1.2rem; color: var(--clr-pearl); margin-bottom: 0.3rem;">Total Transparency</h4>
+                                <p style="color: var(--clr-grey); font-size: 0.95rem;">Investors receive breakdown statements (Sunk Trade Costs vs Profit Margin) for every deal they finance.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: The Ask -->
+    <section class="slide bg-5">
+        <div class="slide-content" style="text-align: center;">
+            <span class="section-tag reveal">04 / The Ask</span>
+            <h2 class="title reveal" style="font-size: 3.5rem; line-height: 1.2; transition-delay: 0.2s;">Enter the <span>Ecosystem.</span></h2>
+            <p class="body-text reveal" style="max-width: 600px; margin: 0 auto 3rem; transition-delay: 0.4s;">
+                We are currently accepting micro-tranches to expand our operational capacity for the upcoming events season. Minimum entry threshold applies. Let's scale together.
+            </p>
+            
+            <div class="reveal" style="background: rgba(0,0,0,0.4); padding: 2rem; border-radius: 8px; border: 1px solid var(--clr-gold); max-width: 400px; margin: 0 auto 3rem; transition-delay: 0.5s;">
+                <p style="color: var(--clr-grey); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 0.5rem;">Minimum Ticket Size</p>
+                <h3 style="font-family: var(--font-heading); font-size: 2.5rem; color: var(--clr-gold);">Ksh 5,000</h3>
+            </div>
+
+            <a href="https://wa.me/254720169380?text=I%20have%20reviewed%20the%20Pitch%20Deck.%20I%20am%20ready%20to%20invest%20in%20the%20La%20Clara%20Trade%20Pool." class="btn btn-primary reveal" style="transition-delay: 0.6s;">Commit Capital Today</a>
+        </div>
+    </section>
+
+    <script>
+        // Reveal animation logic
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        // Trigger once on load
+        setTimeout(reveal, 100);
+
+        // Slide indicator logic
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        
+        document.querySelector('body').addEventListener('scroll', () => {
+            const scrollPos = document.querySelector('body').scrollTop;
+            const windowHeight = window.innerHeight;
+            
+            slides.forEach((slide, index) => {
+                const slideTop = slide.offsetTop;
+                if(scrollPos >= slideTop - (windowHeight / 2)) {
+                    dots.forEach(d => d.classList.remove('active'));
+                    dots[index].classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

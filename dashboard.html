@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA CLARA | Private Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --surface-color: #16181D;
+            --primary-gold: #D4AF37;
+            --gold-hover: #c49f2b;
+            --text-main: #FFFFFF;
+            --text-muted: #8c8f96;
+            --border-color: #2a2d36;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --pending: #e65100;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-gold);
+            margin-bottom: 3rem;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(212, 175, 55, 0.1);
+            color: var(--primary-gold);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-gold);
+        }
+
+        /* Tables & Lists */
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--primary-gold);
+            color: var(--bg-color);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--gold-hover);
+        }
+
+        .table-container {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            background-color: rgba(22, 24, 29, 0.5);
+        }
+
+        td {
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-paid { background-color: rgba(46, 125, 50, 0.2); color: #81c784; }
+        .status-pending { background-color: rgba(230, 81, 0, 0.2); color: #ffb74d; }
+        .status-expense { background-color: rgba(198, 40, 40, 0.2); color: #e57373; }
+
+        /* Forms Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+        }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="brand-logo">LA CLARA</div>
+        <div class="nav-item active" onclick="switchTab('dashboard')">Dashboard</div>
+        <div class="nav-item" onclick="switchTab('finance')">Financial Ledger</div>
+        <div class="nav-item" onclick="switchTab('projects')">LPO & Projects</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Dashboard View -->
+        <div id="view-dashboard" class="view-section active">
+            <div class="header">
+                <h1>Overview</h1>
+                <p style="color: var(--text-muted)">Private Local Instance</p>
+            </div>
+
+            <div class="overview-cards">
+                <div class="card">
+                    <div class="card-label">Total Revenue (YTD)</div>
+                    <div class="card-value" id="dash-revenue">Ksh 0</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Total Expenses</div>
+                    <div class="card-value" id="dash-expenses" style="color: #e57373">Ksh 0</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Pending LPOs (Invoiced)</div>
+                    <div class="card-value" id="dash-pending" style="color: #ffb74d">Ksh 0</div>
+                </div>
+            </div>
+
+            <div class="charts-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem;">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Revenue & Expenses (YTD)</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Net Profit Growth</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <h2 class="section-title">Recent Activity</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-activity-list">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Finance View -->
+        <div id="view-finance" class="view-section">
+            <div class="header">
+                <h1>Financial Ledger</h1>
+                <button class="btn" onclick="openModal('financeModal')">+ Add Transaction</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Client / Vendor</th>
+                            <th>Amount (Ksh)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finance-list">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Projects View -->
+        <div id="view-projects" class="view-section">
+            <div class="header">
+                <h1>LPO & Projects Tracker</h1>
+                <button class="btn" onclick="openModal('projectModal')">+ Add Project</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Project Type</th>
+                            <th>Value (Ksh)</th>
+                            <th>Fulfillment Status</th>
+                            <th>Invoicing Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="project-list">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Add Finance -->
+    <div id="financeModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem">New Transaction</h2>
+            <form id="financeForm" onsubmit="addTransaction(event)">
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <select id="fType" required>
+                        <option value="Income">Income (Paid)</option>
+                        <option value="Expense">Expense</option>
+                        <option value="Pending">Pending LPO Invoice</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Client / Vendor Name</label>
+                    <input type="text" id="fName" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (Ksh)</label>
+                    <input type="number" id="fAmount" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal('financeModal')">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Project -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem">New Project / LPO</h2>
+            <form id="projectForm" onsubmit="addProject(event)">
+                <div class="form-group">
+                    <label>Client / Institution</label>
+                    <input type="text" id="pClient" required>
+                </div>
+                <div class="form-group">
+                    <label>Project Type</label>
+                    <select id="pType" required>
+                        <option>Event Express</option>
+                        <option>Office Restock</option>
+                        <option>Premium Concierge</option>
+                        <option>Government LPO</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Total Value (Ksh)</label>
+                    <input type="number" id="pValue" required>
+                </div>
+                <div class="form-group">
+                    <label>Fulfillment Status</label>
+                    <select id="pFulfill" required>
+                        <option>Not Started</option>
+                        <option>Sourcing / Transit</option>
+                        <option>Delivered</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal('projectModal')">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Database simulation using LocalStorage (Private to user's browser)
+        let transactions = JSON.parse(localStorage.getItem('la_clara_finances')) || [];
+        let projects = JSON.parse(localStorage.getItem('la_clara_projects')) || [];
+        let barChart = null;
+        let lineChart = null;
+
+        Chart.defaults.color = '#8c8f96';
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`view-${tabId}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+            updateDashboard();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-KE').format(num);
+        }
+
+        function getStatusClass(status) {
+            if(status === 'Income') return 'status-paid';
+            if(status === 'Expense') return 'status-expense';
+            return 'status-pending';
+        }
+
+        function addTransaction(e) {
+            e.preventDefault();
+            const txn = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                type: document.getElementById('fType').value,
+                name: document.getElementById('fName').value,
+                amount: parseFloat(document.getElementById('fAmount').value)
+            };
+            transactions.push(txn);
+            localStorage.setItem('la_clara_finances', JSON.stringify(transactions));
+            closeModal('financeModal');
+            document.getElementById('financeForm').reset();
+            renderFinance();
+            updateDashboard();
+        }
+
+        function addProject(e) {
+            e.preventDefault();
+            const proj = {
+                id: Date.now(),
+                client: document.getElementById('pClient').value,
+                type: document.getElementById('pType').value,
+                value: parseFloat(document.getElementById('pValue').value),
+                status: document.getElementById('pFulfill').value
+            };
+            projects.push(proj);
+            localStorage.setItem('la_clara_projects', JSON.stringify(projects));
+            closeModal('projectModal');
+            document.getElementById('projectForm').reset();
+            renderProjects();
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('la_clara_finances', JSON.stringify(transactions));
+            renderFinance();
+            updateDashboard();
+        }
+
+        function deleteProject(id) {
+            projects = projects.filter(p => p.id !== id);
+            localStorage.setItem('la_clara_projects', JSON.stringify(projects));
+            renderProjects();
+        }
+
+        function renderFinance() {
+            const tbody = document.getElementById('finance-list');
+            tbody.innerHTML = '';
+            transactions.sort((a,b) => b.id - a.id).forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${t.date}</td>
+                        <td>${t.type}</td>
+                        <td>${t.name}</td>
+                        <td>Ksh ${formatCurrency(t.amount)}</td>
+                        <td><span class="status-badge ${getStatusClass(t.type)}">${t.type}</span></td>
+                        <td><button onclick="deleteTransaction(${t.id})" style="background:none; border:none; color:var(--danger); cursor:pointer;">Delete</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderProjects() {
+            const tbody = document.getElementById('project-list');
+            tbody.innerHTML = '';
+            projects.sort((a,b) => b.id - a.id).forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${p.client}</strong></td>
+                        <td>${p.type}</td>
+                        <td>Ksh ${formatCurrency(p.value)}</td>
+                        <td><span class="status-badge status-pending">${p.status}</span></td>
+                        <td>Pending Invoice</td>
+                        <td><button onclick="deleteProject(${p.id})" style="background:none; border:none; color:var(--danger); cursor:pointer;">Delete</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateDashboard() {
+            let rev = 0, exp = 0, pending = 0;
+            transactions.forEach(t => {
+                if(t.type === 'Income') rev += t.amount;
+                if(t.type === 'Expense') exp += t.amount;
+                if(t.type === 'Pending') pending += t.amount;
+            });
+
+            document.getElementById('dash-revenue').innerText = `Ksh ${formatCurrency(rev)}`;
+            document.getElementById('dash-expenses').innerText = `Ksh ${formatCurrency(exp)}`;
+            document.getElementById('dash-pending').innerText = `Ksh ${formatCurrency(pending)}`;
+
+            // Chart Aggregate Logic
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthlyRev = new Array(12).fill(0);
+            const monthlyExp = new Array(12).fill(0);
+            const monthlyProfit = new Array(12).fill(0);
+
+            transactions.forEach(t => {
+                const date = new Date(t.date);
+                if (date.getFullYear() === new Date().getFullYear()) {
+                    const monthIdx = date.getMonth();
+                    if(t.type === 'Income') monthlyRev[monthIdx] += t.amount;
+                    if(t.type === 'Expense') monthlyExp[monthIdx] += t.amount;
+                }
+            });
+
+            for(let i = 0; i < 12; i++) {
+                monthlyProfit[i] = monthlyRev[i] - monthlyExp[i];
+            }
+
+            if(barChart) barChart.destroy();
+            if(lineChart) lineChart.destroy();
+
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: 'Revenue', data: monthlyRev, backgroundColor: '#D4AF37' },
+                        { label: 'Expenses', data: monthlyExp, backgroundColor: '#c62828' }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { grid: { color: '#2a2d36' } }, x: { grid: { color: '#2a2d36' } } } }
+            });
+
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: 'Net Profit', data: monthlyProfit, borderColor: '#2e7d32', backgroundColor: 'rgba(46, 125, 50, 0.2)', fill: true, tension: 0.4 }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { grid: { color: '#2a2d36' } }, x: { grid: { color: '#2a2d36' } } } }
+            });
+
+            const rTbody = document.getElementById('recent-activity-list');
+            rTbody.innerHTML = '';
+            transactions.slice(-5).reverse().forEach(t => {
+                rTbody.innerHTML += `
+                    <tr>
+                        <td>${t.date}</td>
+                        <td>${t.name}</td>
+                        <td>Ksh ${formatCurrency(t.amount)}</td>
+                        <td><span class="status-badge ${getStatusClass(t.type)}">${t.type}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Initialize
+        renderFinance();
+        renderProjects();
+        updateDashboard();
+    </script>
+</body>
+</html>
